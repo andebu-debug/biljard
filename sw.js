@@ -1,5 +1,5 @@
-const CACHE = 'biljard-v3';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'biljard-v5';
+const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './avatars/geoffrey.jpg', './avatars/brian.jpg', './avatars/gutt.jpg', './avatars/jente.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));

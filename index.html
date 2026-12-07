@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Biljard 8-Ball</title>
+<title>Super Mac Cup – Biljard 8-Ball</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1b1b1d">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -24,7 +24,7 @@
   .big{display:block;width:100%;margin:8px 0;padding:13px;font-size:19px;font-weight:800;border:none;border-radius:12px;background:#ffd400;color:#111;cursor:pointer;box-shadow:0 4px 0 #a88a00}
   .big:active{transform:translateY(2px);box-shadow:0 2px 0 #a88a00}
   .big.alt{background:#e9e9ee;box-shadow:0 4px 0 #999}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;font-weight:700;font-size:15px}
+  .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-weight:700;font-size:15px}
   .seg{display:flex;background:#111;border-radius:10px;padding:3px}
   .seg button{border:none;background:none;color:#ccc;font-weight:700;font-size:14px;padding:7px 11px;border-radius:8px;cursor:pointer}
   .seg button.on{background:#ffd400;color:#111}
@@ -36,6 +36,20 @@
   .name:focus{border-color:#ffd400}
   .names{display:flex;gap:8px;margin-top:6px}
   .names .name{flex:1;min-width:0}
+  .box{background:#18181b;border:1px solid #3a3a40;border-radius:14px;padding:12px;margin:10px 0;text-align:left}
+  .bt{font-weight:900;font-size:18px;color:#ffd400}
+  .lbl{font-size:13px;color:#aaa;font-weight:700;margin:10px 0 5px}
+  .opps{display:flex;gap:8px}
+  .opp{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:6px;border-radius:12px;border:2px solid #333;background:#111;cursor:pointer;color:#fff;font-weight:800;font-size:14px;text-align:left;line-height:1.15}
+  .opp.on{border-color:#ffd400;background:#2a2610}
+  .opp img{width:50px;height:50px;border-radius:50%;object-fit:cover;flex:none}
+  .avs{display:flex;gap:6px;margin:8px 0 4px;flex-wrap:wrap}
+  .av{width:60px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:#ccc;font-size:11px;font-weight:700;cursor:pointer;padding:0}
+  .av .ph{width:50px;height:50px;border-radius:50%;border:3px solid #333;background:#222 center/cover;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#ffd400}
+  .av.on .ph{border-color:#ffd400}.av.on{color:#ffd400}
+  .av:disabled{opacity:.22;cursor:not-allowed}
+  .resImg{width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #ffd400;display:block;margin:4px auto 0}
+  .cup{font-size:26px;font-weight:900;font-style:italic;letter-spacing:2px;background:linear-gradient(#fff6b0,#ffd400 50%,#c98a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000);margin-bottom:6px}
   .credit{margin-top:12px;font-size:13px;font-weight:800;font-style:italic;color:#ffd400;letter-spacing:1px;opacity:.85}
 </style>
 </head>
@@ -44,17 +58,34 @@
 
 <div id="menu" class="overlay">
   <div class="panel">
+    <div class="cup">SUPER MAC CUP</div>
     <img class="logo" src="icon-192.png" alt="">
     <h1 data-t="title"></h1>
     <button class="big hidden" id="bResume" data-t="resume"></button>
     <button class="big alt hidden" id="bRestart" data-t="restart"></button>
-    <input class="name" id="n0" maxlength="12" autocomplete="off" data-ph="yourName">
-    <button class="big" id="bCpu" data-t="vsCpu"></button>
-    <div class="row"><span data-t="difficulty"></span>
-      <div class="seg" id="diffSeg"><button data-d="0" data-t="easy"></button><button data-d="1" data-t="medium"></button><button data-d="2" data-t="hard"></button></div>
+    <div class="box">
+      <div class="bt" data-t="vsCpu"></div>
+      <div class="lbl" data-t="opponent"></div>
+      <div class="opps" id="opps"></div>
+      <div class="row"><span data-t="difficulty"></span>
+        <div class="seg" id="diffSeg"><button data-d="0" data-t="easy"></button><button data-d="1" data-t="medium"></button><button data-d="2" data-t="hard"></button></div>
+      </div>
+      <div class="lbl" data-t="yourPlayer"></div>
+      <input class="name" id="n0" maxlength="18" autocomplete="off" data-ph="yourName">
+      <div class="avs" id="avs0"></div>
+      <button class="big" id="bCpu" data-t="play"></button>
     </div>
-    <div class="names"><input class="name" id="n1" maxlength="12" autocomplete="off" data-ph="p1"><input class="name" id="n2" maxlength="12" autocomplete="off" data-ph="p2"></div>
-    <button class="big alt" id="b2p" data-t="twoP"></button>
+    <div class="box">
+      <div class="bt" data-t="twoP"></div>
+      <div class="lbl" data-t="p1"></div>
+      <input class="name" id="n1" maxlength="18" autocomplete="off" data-ph="p1">
+      <div class="avs" id="avs1"></div>
+      <div class="lbl" data-t="p2"></div>
+      <input class="name" id="n2" maxlength="18" autocomplete="off" data-ph="p2">
+      <div class="avs" id="avs2"></div>
+      <button class="big alt" id="b2p" data-t="play"></button>
+    </div>
+    <input type="file" id="fileIn" accept="image/*" hidden>
     <div class="row"><span data-t="language"></span>
       <div class="seg" id="langSeg"><button data-l="no">Norsk</button><button data-l="en">English</button></div>
     </div>
@@ -68,6 +99,7 @@
 
 <div id="over" class="overlay hidden">
   <div class="panel">
+    <img class="resImg" id="resImg" alt="">
     <div class="result" id="resText"></div>
     <div class="reason" id="resReason"></div>
     <button class="big" id="bAgain" data-t="playAgain"></button>
@@ -103,9 +135,9 @@ const T={
   win:'{n} wins!',youWin:'You win!',youLose:'You lose!',playAgain:'Play again',menu:'Menu',resume:'Resume',
   ballInHand:'Ball in hand – drag the white ball to place it.',ballInHandBreak:'Drag the white ball behind the line to place it.',
   eightEarly:'The 8-ball was pocketed too early.',eightScratch:'Scratch on the 8-ball.',eightWin:'The 8-ball is down!',
-  rotate:'Turn your phone sideways',playAnyway:'Play anyway',thinking:'Computer is thinking…',spin:'SPIN',spinHelp:'Tap to set spin – tap outside to close',
+  rotate:'Turn your phone sideways',playAnyway:'Play anyway',thinking:'{n} is thinking…',spin:'SPIN',spinHelp:'Tap to set spin – tap outside to close',
   eightRespot:'8-ball respotted.',
-  yourName:'Your name',restart:'Restart',restartQ:'Start a new game?',yes:'Yes',no:'No',howto:'Drag on the table to aim. Pull the power bar on the left down and let go to shoot. Fine-tune the aim with the wheel on the right. Tap the white ball at the bottom right for spin. Works offline.'},
+  yourName:'Your name',play:'Play!',opponent:'Opponent',yourPlayer:'Your player',boy:'Boy',girl:'Girl',upload:'Own photo',restart:'Restart',restartQ:'Start a new game?',yes:'Yes',no:'No',howto:'Drag on the table to aim. Pull the power bar on the left down and let go to shoot. Fine-tune the aim with the wheel on the right. Tap the white ball at the bottom right for spin. Works offline.'},
  no:{title:'BILJARD 8-BALL',vsCpu:'Spill mot datamaskinen',twoP:'2 spillere (samme enhet)',easy:'Lett',medium:'Middels',hard:'Vanskelig',difficulty:'Vanskelighetsgrad',language:'Språk',sound:'Lyd',on:'På',off:'Av',
   player:'Spiller',computer:'Datamaskin',p1:'Spiller 1',p2:'Spiller 2',open:'Åpent',solids:'Hele',stripes:'Halve',
   youBreak:'{n} starter (break).',greatBreak:'Flott break! Skyt igjen.',shootAgain:'Skyt igjen.',turnOf:'{n} sin tur.',
@@ -113,9 +145,9 @@ const T={
   win:'{n} vant!',youWin:'Du vant!',youLose:'Du tapte!',playAgain:'Spill igjen',menu:'Meny',resume:'Fortsett',
   ballInHand:'Ball i hånda – dra den hvite ballen dit du vil.',ballInHandBreak:'Dra den hvite ballen bak streken for å plassere den.',
   eightEarly:'8-ballen gikk i hullet for tidlig.',eightScratch:'Hvit ball i hullet på 8-ballen.',eightWin:'8-ballen er i hullet!',
-  rotate:'Snu telefonen sidelengs',playAnyway:'Spill likevel',thinking:'Datamaskinen tenker…',spin:'SKRU',spinHelp:'Trykk for å velge skru – trykk utenfor for å lukke',
+  rotate:'Snu telefonen sidelengs',playAnyway:'Spill likevel',thinking:'{n} tenker…',spin:'SKRU',spinHelp:'Trykk for å velge skru – trykk utenfor for å lukke',
   eightRespot:'8-ballen settes tilbake.',
-  yourName:'Ditt navn',restart:'Start på nytt',restartQ:'Starte spillet på nytt?',yes:'Ja',no:'Nei',howto:'Dra på bordet for å sikte. Dra kraftmåleren til venstre ned og slipp for å skyte. Finjuster siktet med hjulet til høyre. Trykk på den hvite ballen nede til høyre for skru. Virker uten nett.'}
+  yourName:'Ditt navn',play:'Spill!',opponent:'Motstander',yourPlayer:'Din spiller',boy:'Gutt',girl:'Jente',upload:'Eget bilde',restart:'Start på nytt',restartQ:'Starte spillet på nytt?',yes:'Ja',no:'Nei',howto:'Dra på bordet for å sikte. Dra kraftmåleren til venstre ned og slipp for å skyte. Finjuster siktet med hjulet til høyre. Trykk på den hvite ballen nede til høyre for skru. Virker uten nett.'}
 };
 function load(k,d){try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(k,v);}catch(e){}}
@@ -178,7 +210,21 @@ let aim=0,power=0,charging=false,spin={x:0,y:0},spinOpen=false;
 let shot=null,msgParts=[],cpuAnim=null,winner=-1,endReason='';
 
 let names=[load('pool_n0',''),load('pool_n1',''),load('pool_n2','')];
-function nameOf(p){const t=T[lang];return mode==='cpu'?(p===0?(names[0]||t.player):t.computer):(p===0?(names[1]||t.p1):(names[2]||t.p2));}
+const CHARS={gutt:{src:'avatars/gutt.jpg',t:'boy'},jente:{src:'avatars/jente.jpg',t:'girl'},geoffrey:{name:'Geoffrey Longnesth',src:'avatars/geoffrey.jpg'},brian:{name:'Brian Flangsmythe',src:'avatars/brian.jpg'}};
+const AV_KEYS=['gutt','jente','geoffrey','brian','upload'];
+let opp=load('pool_opp','geoffrey');if(!CHARS[opp]||!CHARS[opp].name)opp='geoffrey';
+let av=[load('pool_av0','gutt'),load('pool_av1','gutt'),load('pool_av2','jente')];
+let ups=[load('pool_up0',''),load('pool_up1',''),load('pool_up2','')];
+for(let i=0;i<3;i++){if(!AV_KEYS.includes(av[i])||(av[i]==='upload'&&!ups[i]))av[i]=i===2?'jente':'gutt';}
+if(av[0]===opp)av[0]='gutt';if(av[1]===av[2]&&av[1]!=='upload')av[2]=av[1]==='jente'?'gutt':'jente';
+const avSrc=slot=>av[slot]==='upload'?ups[slot]:CHARS[av[slot]].src;
+const avName=slot=>(CHARS[av[slot]]||{}).name;
+function srcOf(p){return mode==='cpu'?(p===0?avSrc(0):CHARS[opp].src):avSrc(p===0?1:2);}
+const imgCache={};
+function img(src){if(!src)return null;if(!imgCache[src]){const i=new Image();i.src=src;imgCache[src]=i;}return imgCache[src];}
+function nameOf(p){const t=T[lang];
+  if(mode==='cpu')return p===0?(names[0]||avName(0)||t.player):CHARS[opp].name;
+  return p===0?(names[1]||avName(1)||t.p1):(names[2]||avName(2)||t.p2);}
 function tr(key,par){let s=T[lang][key]||key;if(par){if('p' in par)s=s.replace('{n}',nameOf(par.p));if(par.g)s=s.replace('{g}',T[lang][par.g].toLowerCase());}return s;}
 function say(...parts){msgParts=parts;}
 function msgText(){return msgParts.map(p=>tr(p[0],p[1])).join(' ');}
@@ -311,7 +357,9 @@ function showResult(){
   const t=T[lang];let txt;
   if(mode==='cpu')txt=winner===0?t.youWin:t.youLose;else txt=tr('win',{p:winner});
   document.getElementById('resText').textContent=txt;
-  document.getElementById('resReason').textContent=endReason?t[endReason]:'';
+  let rs=endReason?t[endReason]:'';if(mode==='cpu'&&winner===1)rs=tr('win',{p:1})+' '+rs;
+  document.getElementById('resReason').textContent=rs;
+  const ri=document.getElementById('resImg'),src=srcOf(winner);ri.style.display=src?'block':'none';if(src)ri.src=src;
 }
 
 /* ================== DATAMASKIN (AI) ================== */
@@ -502,24 +550,30 @@ function drawHUD(g){
   g.fillStyle='#111';rr(g,LNG.x,LNG.y,LNG.w,LNG.h,10);g.fill();
   g.fillStyle='#ffd400';g.font='bold 22px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(lang==='no'?'NO':'EN',LNG.x+LNG.w/2,LNG.y+LNG.h/2+1);
   // melding
-  g.font='bold 26px "Segoe UI",Arial';g.fillStyle='#ffe600';g.textAlign='center';g.textBaseline='middle';
-  g.fillText(msgText(),DW/2,36);
+  // tittel
+  g.textAlign='center';g.textBaseline='middle';g.font='italic 900 30px "Segoe UI",Arial';
+  const tg=g.createLinearGradient(0,6,0,38);tg.addColorStop(0,'#fff6b0');tg.addColorStop(.5,'#ffd400');tg.addColorStop(1,'#c98a00');
+  g.lineWidth=5;g.strokeStyle='#000';g.lineJoin='round';g.strokeText('SUPER MAC CUP',DW/2,22);g.fillStyle=tg;g.fillText('SUPER MAC CUP',DW/2,22);
+  g.font='bold 22px "Segoe UI",Arial';g.fillStyle='#fff3a0';
+  g.fillText(msgText(),DW/2,57);
   // spillerrader
   for(const p of [0,1]){
-    const active=(state!=='over'&&turn===p);let x=p===0?110:800;const y=104;
-    g.textAlign='left';g.font='bold 30px "Segoe UI",Arial';g.fillStyle=active?'#fff':'#8a8a8a';
-    const nm=nameOf(p);g.fillText(nm,x,y);x+=g.measureText(nm).width+16;
+    const active=(state!=='over'&&turn===p),x0=p===0?104:790,y=104;let x=x0;
+    drawAvatar(g,srcOf(p),x+26,y,26,active);x+=62;
+    g.textAlign='left';g.font='bold 22px "Segoe UI",Arial';g.fillStyle=active?'#fff':'#8a8a8a';
+    let nm=nameOf(p);while(g.measureText(nm).width>235&&nm.length>3)nm=nm.slice(0,-2)+'…';
+    g.fillText(nm,x,y);x+=g.measureText(nm).width+14;
     const grp=groups[p];
     const list=grp?(grp==='solids'?[1,2,3,4,5,6,7]:[9,10,11,12,13,14,15]):[];
-    for(let i=0;i<8;i++){const cx=x+15+i*34;
-      g.strokeStyle=active?'#9a9a9a':'#5a5a5a';g.lineWidth=2;g.beginPath();g.arc(cx,y,15,0,7);g.stroke();
+    for(let i=0;i<8;i++){const cx=x+13+i*29;
+      g.strokeStyle=active?'#9a9a9a':'#5a5a5a';g.lineWidth=2;g.beginPath();g.arc(cx,y,13,0,7);g.stroke();
       let n=null,alpha=1;
       if(i<7&&list.length){n=list[i];const b=balls.find(b=>b.n===n);if(!b.on)alpha=0.18;}
       if(i===7&&grp&&remaining(grp)===0){n=8;}
-      if(n!==null){g.globalAlpha=alpha*(active?1:0.6);drawBall(g,cx,y,n,12.5);g.globalAlpha=1;}}
-    x+=8*34+12;g.font='bold 26px "Segoe UI",Arial';g.fillStyle=active?'#fff':'#8a8a8a';
+      if(n!==null){g.globalAlpha=alpha*(active?1:0.6);drawBall(g,cx,y,n,11);g.globalAlpha=1;}}
+    x+=8*29+10;g.font='bold 22px "Segoe UI",Arial';g.fillStyle=active?'#fff':'#8a8a8a';
     g.fillText(grp?t[grp]:t.open,x,y);
-    if(active){g.fillStyle='#ffd400';g.beginPath();const ax=p===0?96:786;g.moveTo(ax,y-9);g.lineTo(ax+10,y);g.lineTo(ax,y+9);g.closePath();g.fill();}
+    if(active){g.fillStyle='#ffd400';g.beginPath();const ax=x0-14;g.moveTo(ax,y-9);g.lineTo(ax+10,y);g.lineTo(ax,y+9);g.closePath();g.fill();}
   }
   // kraftmåler
   const pw=power;g.textAlign='center';g.font='bold 24px Arial';g.fillStyle='#ffe600';g.fillText(Math.round(pw*100)+'%',PB.x+PB.w/2,180);
@@ -557,11 +611,17 @@ function drawHUD(g){
   else{g.strokeStyle='#e01010';g.beginPath();g.moveTo(78,760);g.lineTo(90,776);g.moveTo(90,760);g.lineTo(78,776);g.stroke();}
   // hint nederst
   let hint='';
-  if(state==='cpu')hint=t.thinking;
+  if(state==='cpu')hint=tr('thinking',{p:1});
   else if(state==='aim'&&ballInHand)hint=behindLine?t.ballInHandBreak:t.ballInHand;
   g.font='italic bold 15px "Segoe UI",Arial';g.fillStyle='rgba(255,212,0,.55)';g.textAlign='left';g.fillText('Wåle Production 2026',110,822);
   if(hint){g.font='bold 20px "Segoe UI",Arial';g.fillStyle='#cfcfcf';g.textAlign='center';g.fillText(hint,DW/2,820);}
 }
+function drawAvatar(g,src,x,y,r,active){
+  g.save();g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#222';g.fill();g.clip();
+  const im=img(src);
+  if(im&&im.complete&&im.naturalWidth){const k=Math.max(2*r/im.naturalWidth,2*r/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
+    if(!active)g.globalAlpha=0.55;g.drawImage(im,x-w/2,y-h/2,w,h);}
+  g.restore();g.strokeStyle=active?'#ffd400':'#555';g.lineWidth=3;g.beginPath();g.arc(x,y,r,0,7);g.stroke();}
 function drawSpinPicker(g){
   g.fillStyle='rgba(0,0,0,.65)';g.fillRect(-500,-500,DW+1000,DH+1000);
   const cx=DW/2,cy=430,r=140;
@@ -649,6 +709,7 @@ function applyLang(){
   document.documentElement.lang=lang==='no'?'no':'en';
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=T[lang][el.dataset.t]);
   document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=T[lang][el.dataset.ph]);
+  if(typeof renderPickers==='function'&&document.getElementById('opps'))try{renderPickers();}catch(e){}
   document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
   document.querySelectorAll('#sndSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='1')===soundOn));
   document.querySelectorAll('#diffSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.d===diff));
@@ -660,7 +721,35 @@ let gameStarted=false;
 function openMenu(){if(state!=='menu'){prevState=state;}state='menu';charging=false;power=0;spinOpen=false;
   $('bResume').classList.toggle('hidden',!gameStarted||prevState==='over');$('bRestart').classList.toggle('hidden',!gameStarted);$('menu').classList.remove('hidden');}
 function closeMenu(){$('menu').classList.add('hidden');}
+function taken(slot,k){
+  if(k==='upload')return false;
+  if(slot===0)return k===opp;
+  if(slot===1)return av[2]===k;
+  return av[1]===k;}
+function saveAv(){for(let i=0;i<3;i++)save('pool_av'+i,av[i]);save('pool_opp',opp);}
+function renderPickers(){
+  const t=T[lang];
+  $('opps').innerHTML=['geoffrey','brian'].map(k=>`<button class="opp${opp===k?' on':''}" data-o="${k}"><img src="${CHARS[k].src}" alt="">${CHARS[k].name}</button>`).join('');
+  for(const slot of [0,1,2]){
+    $('avs'+slot).innerHTML=AV_KEYS.map(k=>{
+      const src=k==='upload'?ups[slot]:CHARS[k].src;
+      const label=k==='upload'?t.upload:(CHARS[k].name?CHARS[k].name.split(' ')[0]:t[CHARS[k].t]);
+      const bg=src?`style="background-image:url('${src}')"`:'';
+      return `<button class="av${av[slot]===k?' on':''}" data-k="${k}" ${taken(slot,k)?'disabled':''}><span class="ph" ${bg}>${src?'':'+'}</span>${label}</button>`;}).join('');
+  }}
+let upSlot=0;
+$('opps').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;opp=b.dataset.o;if(av[0]===opp)av[0]='gutt';saveAv();renderPickers();};
+for(const slot of [0,1,2])$('avs'+slot).onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const k=b.dataset.k;
+  if(k==='upload'&&(!ups[slot]||av[slot]==='upload')){upSlot=slot;$('fileIn').value='';$('fileIn').click();return;}
+  av[slot]=k;saveAv();renderPickers();};
+$('fileIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),m=Math.min(im.width,im.height);
+    g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);URL.revokeObjectURL(url);
+    const d=c.toDataURL('image/jpeg',0.85);ups[upSlot]=d;save('pool_up'+upSlot,d);av[upSlot]='upload';saveAv();renderPickers();};
+  im.src=url;};
 function readNames(){for(let i=0;i<3;i++){names[i]=$('n'+i).value.trim().slice(0,12);save('pool_n'+i,names[i]);}}
+renderPickers();for(const k in CHARS)img(CHARS[k].src);
 for(let i=0;i<3;i++){$('n'+i).value=names[i];$('n'+i).addEventListener('input',readNames);}
 function askRestart(){if(!gameStarted)return;if(state!=='menu')prevState=state;state='menu';charging=false;power=0;$('confirm').classList.remove('hidden');}
 function restart(){$('confirm').classList.add('hidden');$('over').classList.add('hidden');closeMenu();if(mode==='2p')gameNo--;newGame();}
