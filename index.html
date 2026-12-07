@@ -89,6 +89,12 @@
     <div class="row"><span data-t="language"></span>
       <div class="seg" id="langSeg"><button data-l="no">Norsk</button><button data-l="en">English</button></div>
     </div>
+    <div class="row"><span data-t="commentator"></span>
+      <div class="seg" id="comSeg"><button data-c="1" data-t="on"></button><button data-c="0" data-t="off"></button></div>
+    </div>
+    <div class="row"><span data-t="voice"></span>
+      <div style="display:flex;gap:6px;flex:1;justify-content:flex-end;min-width:0"><select class="name" id="voiceSel" style="max-width:230px;padding:8px"></select><button class="seg" id="bTest" style="color:#ffd400;border:none;font-weight:800;padding:0 12px;cursor:pointer" data-t="test"></button></div>
+    </div>
     <div class="row"><span data-t="sound"></span>
       <div class="seg" id="sndSeg"><button data-s="1" data-t="on"></button><button data-s="0" data-t="off"></button></div>
     </div>
@@ -137,8 +143,8 @@ const T={
   eightEarly:'The 8-ball was pocketed too early.',eightScratch:'Scratch on the 8-ball.',eightWin:'The 8-ball is down!',
   rotate:'Turn your phone sideways',playAnyway:'Play anyway',thinking:'{n} is thinking…',spin:'SPIN',spinHelp:'Tap to set spin – tap outside to close',
   eightRespot:'8-ball respotted.',
-  yourName:'Your name',play:'Play!',opponent:'Opponent',yourPlayer:'Your player',boy:'Boy',girl:'Girl',upload:'Own photo',restart:'Restart',restartQ:'Start a new game?',yes:'Yes',no:'No',howto:'Drag on the table to aim. Pull the power bar on the left down and let go to shoot. Fine-tune the aim with the wheel on the right. Tap the white ball at the bottom right for spin. Works offline.'},
- no:{title:'BILJARD 8-BALL',vsCpu:'Spill mot datamaskinen',twoP:'2 spillere (samme enhet)',easy:'Lett',medium:'Middels',hard:'Vanskelig',difficulty:'Vanskelighetsgrad',language:'Språk',sound:'Lyd',on:'På',off:'Av',
+  yourName:'Your name',voice:'Voice',test:'Test',commentator:'Commentator (British)',play:'Play!',opponent:'Opponent',yourPlayer:'Your player',boy:'Boy',girl:'Girl',upload:'Own photo',restart:'Restart',restartQ:'Start a new game?',yes:'Yes',no:'No',howto:'Drag on the table to aim. Pull the power bar on the left down and let go to shoot. Fine-tune the aim with the wheel on the right. Tap the white ball at the bottom right for spin. Works offline.'},
+ no:{title:'BILJARD 8-BALL',vsCpu:'Spill mot datamaskinen',twoP:'2 spillere (samme enhet)',easy:'Lett',medium:'Middels',hard:'Hard',difficulty:'Vanskelighetsgrad',language:'Språk',sound:'Lyd',on:'På',off:'Av',
   player:'Spiller',computer:'Datamaskin',p1:'Spiller 1',p2:'Spiller 2',open:'Åpent',solids:'Hele',stripes:'Halve',
   youBreak:'{n} starter (break).',greatBreak:'Flott break! Skyt igjen.',shootAgain:'Skyt igjen.',turnOf:'{n} sin tur.',
   foul:'Feil! {n} får ballen i hånda.',scratch:'Hvit ball i hullet!',wrongBall:'Feil ball truffet først!',noHit:'Ingen ball truffet!',youAre:'{n} har {g}.',
@@ -147,7 +153,7 @@ const T={
   eightEarly:'8-ballen gikk i hullet for tidlig.',eightScratch:'Hvit ball i hullet på 8-ballen.',eightWin:'8-ballen er i hullet!',
   rotate:'Snu telefonen sidelengs',playAnyway:'Spill likevel',thinking:'{n} tenker…',spin:'SKRU',spinHelp:'Trykk for å velge skru – trykk utenfor for å lukke',
   eightRespot:'8-ballen settes tilbake.',
-  yourName:'Ditt navn',play:'Spill!',opponent:'Motstander',yourPlayer:'Din spiller',boy:'Gutt',girl:'Jente',upload:'Eget bilde',restart:'Start på nytt',restartQ:'Starte spillet på nytt?',yes:'Ja',no:'Nei',howto:'Dra på bordet for å sikte. Dra kraftmåleren til venstre ned og slipp for å skyte. Finjuster siktet med hjulet til høyre. Trykk på den hvite ballen nede til høyre for skru. Virker uten nett.'}
+  yourName:'Ditt navn',voice:'Stemme',test:'Test',commentator:'Kommentator (britisk)',play:'Spill!',opponent:'Motstander',yourPlayer:'Din spiller',boy:'Gutt',girl:'Jente',upload:'Eget bilde',restart:'Start på nytt',restartQ:'Starte spillet på nytt?',yes:'Ja',no:'Nei',howto:'Dra på bordet for å sikte. Dra kraftmåleren til venstre ned og slipp for å skyte. Finjuster siktet med hjulet til høyre. Trykk på den hvite ballen nede til høyre for skru. Virker uten nett.'}
 };
 function load(k,d){try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(k,v);}catch(e){}}
@@ -202,6 +208,60 @@ function sLose(){ // trist trombone «wah wah wah wahhh»
   const seq=[[392,0,.45],[370,.5,.45],[349,1.0,.45],[330,1.5,1.3]];
   for(const [f,st,d] of seq){note('sawtooth',f,st,d,0.09,st>=1.5);note('triangle',f/2,st,d,0.12,st>=1.5);}}
 
+/* ================== KOMMENTATOR ================== */
+let comOn=load('pool_com','1')==='1',voice=null,spoke=false;
+const SS=window.speechSynthesis;
+function pickVoice(){
+  if(!SS)return;const vs=SS.getVoices();if(!vs.length)return;
+  const gb=vs.filter(v=>/en[-_]GB/i.test(v.lang));
+  const pref=['Daniel','Arthur','Google UK English Male','Microsoft Ryan','Microsoft George','Oliver','Malcolm','Microsoft Thomas','Serena','Kate','Google UK English Female'];
+  voice=null;const saved=load('pool_voice','');if(saved)voice=vs.find(v=>v.name===saved)||null;
+  if(!voice)for(const n of pref){voice=gb.find(v=>v.name.includes(n));if(voice)break;}
+  if(!voice)voice=gb[0]||vs.find(v=>/^en/i.test(v.lang))||null;
+  fillVoices();}
+function fillVoices(){
+  const sel=document.getElementById('voiceSel');if(!sel||!SS)return;
+  const vs=SS.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>(/GB/i.test(b.lang)-/GB/i.test(a.lang))||a.name.localeCompare(b.name));
+  sel.innerHTML='';for(const v of vs){const o=document.createElement('option');o.value=v.name;o.textContent=(/GB/i.test(v.lang)?'🇬🇧 ':'')+v.name;if(voice&&v.name===voice.name)o.selected=true;sel.appendChild(o);}}
+if(SS){pickVoice();SS.onvoiceschanged=pickVoice;}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let lastTalk=0,nextChat=12000;
+function speak(text,urgent){
+  if(!comOn||!SS||!text)return;lastTalk=performance.now();
+  try{if(urgent)SS.cancel();const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-GB';
+    u.rate=1.0;u.pitch=1.0;u.volume=0.38;SS.speak(u);}catch(e){}}
+function chatter(){
+  if(!comOn||!SS||SS.speaking||SS.pending)return;
+  const st=state;if(!((st==='aim')||(st==='cpu'&&cpuAnim&&cpuAnim.phase==='think'))||charging||spinOpen)return;
+  if(performance.now()-lastTalk<nextChat)return;
+  nextChat=9000+Math.random()*9000;
+  speak(say2('funny',{}),false);
+  if(Math.random()<0.45)speak(say2('serious',{}),false);
+}
+function unlockSpeech(){if(spoke||!SS)return;spoke=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS.speak(u);}catch(e){}}
+const C={
+ welcome:['Good evening... and welcome, to the Super Mac Cup. {a}, versus {b}. Quiet, please. {n}, to break.','Good evening, ladies and gentlemen... and welcome to the Super Mac Cup. {a}... and {b}. Quiet, please... {n} will break off.'],
+ breakPot:['Oh, I say... a splendid break. Money in the pocket, balls in the pocket.','Oh, I say... a splendid break.','Jolly good break, that... and something has gone down.','Oh, rather lovely. A ball drops from the break.'],
+ breakNone:['A rather firm break... but nothing drops. Over to {o}.','Plenty of cue power there... but, alas, no reward.'],
+ pot:['Wow, hehe, extraordinary shot there.','Oh my god, your god, my god, any god... great shot!','Lovely.','Oh, delightful.','Splendid pot, that.','Quite beautiful... right in the heart of the pocket.','Oh, I say. Rather nicely done.','Textbook... absolutely textbook.','Lovely touch... lovely touch.','Never in doubt, that one.','Oh, very tidy indeed.'],
+ multi:['Oh my god, your god, my god, any god... great shot!','Wow, hehe, extraordinary shot there.','Two in one... how frightfully clever.','Oh, I say! More than one goes down. Marvellous.'],
+ miss:['Oh dear... oh dear.','Not quite, I am afraid.','Rattled in the jaws... and it stays out. {o}, to the table.','Ooh... that one will sting a little.','Hmm. Rather unfortunate. Over to {o}.','Just a whisker wide. {o} comes to the table.'],
+ safety:['A cagey little safety... very sensible.','Nothing on, so we play the percentages. Very English.'],
+ scratch:['Oh, no... the cue ball has gone in-off. Ball in hand, to {o}.','In-off, I am afraid. A costly error. Ball in hand to {o}.'],
+ wrong:['Foul, I am afraid... wrong ball first. Ball in hand, to {o}.','The referee has called a foul. Ball in hand, to {o}.'],
+ nohit:['Oh dear... missed everything. That is a foul. Ball in hand, to {o}.'],
+ groups:['So... {n} will be on the {g}.','And {n} takes the {g}.'],
+ onBlack:['And now... just the black, for {n}. You could hear a pin drop.','{n} is on the black. Quiet, please... quiet, please.'],
+ win:['And the black goes down... {n} wins the Super Mac Cup. Money in the pocket... balls in the pocket.','And the black goes down... {n} wins the Super Mac Cup. Simply... marvellous.','There it is... {n} is the champion of the Super Mac Cup. Oh, what a performance. Jolly well played.'],
+ early:['Oh, no... no, no, no. The black has gone too early. {o} takes the Super Mac Cup.'],
+ funny:['I had a goldfish called Geoffrey once. Lovely chap. Terrible at snooker.','Fancy a cup of tea? No? Splendid, more for me.','Is it just me, or does this table smell faintly of biscuits?','My wife says I talk too much. Well... she whispers it.','Rumour has it Brian irons his socks. Both of them.','I once potted a ball in nineteen eighty-four. I still talk about it.','The chalk is looking particularly blue this evening. Very fashionable.','You know, my uncle had a pool table. Used it as a bed. Ever so green.','Ooh, I do love a good waistcoat. Do you love a good waistcoat? Of course you do.','I say, has anyone seen my sandwich? It was cheese and pickle.'],
+ serious:['... Right. Enough of that. This... is serious.','Hm. No more jokes. Very, very serious moment.','Quiet now. Concentration. Everything depends on this.','... Silence. This shot could change everything.','Sorry. Not the time. Deadly serious, this.'],
+ hush:['Shh!','Oh, shh... sorry.','Shh, shh... quiet, quiet.','Oops... hush now.','Oh, hush! Sorry, sorry.'],
+ catch:['Money in the pocket... balls in the pocket.','As I always say... money in the pocket, balls in the pocket.','Ah. Money in the pocket... balls in the pocket.'],
+ blackScratch:['Oh, heartbreak... the black goes in, but so does the cue ball. {o} wins the Super Mac Cup.']
+};
+function say2(key,par){let t=pick(C[key]);for(const k in par)t=t.split('{'+k+'}').join(par[k]);return t;}
+
 /* ================== SPILLTILSTAND ================== */
 let balls=[],cue,sinking=[];
 let state='menu',prevState='aim',mode='cpu';
@@ -247,6 +307,7 @@ function newGame(m){
   if(m)mode=m;rack();sinking=[];groups=[null,null];isBreak=true;ballInHand=true;behindLine=true;
   turn=mode==='cpu'?0:(gameNo%2);gameNo++;aim=0;power=0;charging=false;spin={x:0,y:0};spinOpen=false;winner=-1;
   say(['youBreak',{p:turn}]);startTurn();
+  setTimeout(()=>speak(say2('welcome',{a:nameOf(0),b:nameOf(1),n:nameOf(turn)}),true),350);
 }
 function startTurn(){
   if(mode==='cpu'&&turn===1){state='cpu';cpuAnim={phase:'think',t:0};}
@@ -268,6 +329,7 @@ function respot8(){const b=balls.find(b=>b.n===8);b.on=true;b.vx=b.vy=0;let x=W*
 
 /* ================== FYSIKK ================== */
 function shoot(){
+  try{if(comOn&&SS&&SS.speaking&&Math.random()<0.18){SS.cancel();speak(say2('hush',{}),true);}}catch(e){}
   const sp=(2+power*33)*(isBreak?1.25:1);cue.vx=Math.cos(aim)*sp;cue.vy=Math.sin(aim)*sp;
   shot={first:null,pocketed:[],spinUsed:false,spin:{x:spin.x,y:spin.y},side:spin.x};
   sCue(power);state='moving';ballInHand=false;behindLine=false;charging=false;power=0;spin={x:0,y:0};
@@ -333,7 +395,8 @@ function evaluate(){
   if(scratch){foul=true;reason='scratch';}
   if(potted.includes(8)){
     if(isBreak)respot8();
-    else{if(clearedBefore&&!foul)return endGame(p,'eightWin');return endGame(o,scratch?'eightScratch':'eightEarly');}
+    else{if(clearedBefore&&!foul){speak(say2('win',{n:nameOf(p)}),true);return endGame(p,'eightWin');}
+      speak(say2(scratch?'blackScratch':'early',{n:nameOf(p),o:nameOf(o)}),true);return endGame(o,scratch?'eightScratch':'eightEarly');}
   }
   let assigned=false;
   if(!foul&&!myG&&!isBreak){const f=potted.find(n=>n!==8);
@@ -342,6 +405,17 @@ function evaluate(){
   if(!foul){if(isBreak)cont=potted.length>0;else{const g=groups[p];cont=!!g&&potted.some(n=>n!==8&&typeOf(n)===g);}}
   const wasBreak=isBreak;isBreak=false;behindLine=false;
   const extra=(wasBreak&&potted.includes(8))?[['eightRespot']]:[];
+  { // kommentar
+    const N=nameOf(p),O=nameOf(o);let line='';
+    const gName=g=>g==='solids'?'spots':'stripes';
+    if(foul)line=say2(reason==='scratch'?'scratch':reason==='noHit'?'nohit':'wrong',{n:N,o:O});
+    else if(wasBreak){line=say2(cont?'breakPot':'breakNone',{n:N,o:O});if(cont&&!/Money/.test(line))line+=' '+say2('catch',{});}
+    else if(cont){line=say2(potted.length>1?'multi':'pot',{n:N,o:O});if(potted.length>1||Math.random()<0.65)line+=' '+say2('catch',{});if(assigned)line+=' '+say2('groups',{n:N,g:gName(groups[p])});
+      if(groups[p]&&remaining(groups[p])===0)line+=' '+say2('onBlack',{n:N});}
+    else line=say2(Math.random()<0.15?'safety':'miss',{n:N,o:O});
+    if(!foul&&!cont&&groups[o]&&remaining(groups[o])===0)line+=' '+say2('onBlack',{n:O});
+    speak(line,true);
+  }
   if(foul){turn=o;ballInHand=true;if(!cue.on){cue.on=true;cue.vx=cue.vy=0;placeCueFree(W*0.25,H/2);}
     say(...extra,[reason],['foul',{p:o}]);}
   else if(cont){if(wasBreak)say(...extra,['greatBreak']);else if(assigned)say(['youAre',{p,g:groups[p]}],['shootAgain']);else say(['shootAgain']);}
@@ -663,7 +737,7 @@ const inRect=(p,r,pad=0)=>p.x>=r.x-pad&&p.x<=r.x+r.w+pad&&p.y>=r.y-pad&&p.y<=r.y
 const humanTurn=()=>state==='aim'&&!(mode==='cpu'&&turn===1);
 function setAimTo(p){const tx=p.x-OX,ty=p.y-OY;if(Math.hypot(tx-cue.x,ty-cue.y)>3)aim=Math.atan2(ty-cue.y,tx-cue.x);}
 cv.addEventListener('pointerdown',e=>{
-  ac();const p=toD(e);
+  ac();unlockSpeech();const p=toD(e);
   if(spinOpen){const cx=DW/2,cy=430,r=140,dx=(p.x-cx)/r,dy=(p.y-cy)/r,d=Math.hypot(dx,dy);
     if(d<=1){const k=d>1?1/d:1;spin={x:dx*k,y:-dy*k};ptr[e.pointerId]={a:'spin'};}else spinOpen=false;return;}
   if(inRect(p,HOME)){openMenu();return;}
@@ -711,6 +785,7 @@ function applyLang(){
   document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=T[lang][el.dataset.ph]);
   if(typeof renderPickers==='function'&&document.getElementById('opps'))try{renderPickers();}catch(e){}
   document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+  document.querySelectorAll('#comSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.c==='1')===comOn));
   document.querySelectorAll('#sndSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='1')===soundOn));
   document.querySelectorAll('#diffSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.d===diff));
   if(state==='over'&&!$('over').classList.contains('hidden'))showResult();
@@ -752,15 +827,18 @@ function readNames(){for(let i=0;i<3;i++){names[i]=$('n'+i).value.trim().slice(0
 renderPickers();for(const k in CHARS)img(CHARS[k].src);
 for(let i=0;i<3;i++){$('n'+i).value=names[i];$('n'+i).addEventListener('input',readNames);}
 function askRestart(){if(!gameStarted)return;if(state!=='menu')prevState=state;state='menu';charging=false;power=0;$('confirm').classList.remove('hidden');}
-function restart(){$('confirm').classList.add('hidden');$('over').classList.add('hidden');closeMenu();if(mode==='2p')gameNo--;newGame();}
+function restart(){if(SS)SS.cancel();$('confirm').classList.add('hidden');$('over').classList.add('hidden');closeMenu();if(mode==='2p')gameNo--;newGame();}
 $('bYes').onclick=restart;
 $('bNo').onclick=()=>{$('confirm').classList.add('hidden');state=prevState;if(state==='cpu'&&!cpuAnim)cpuAnim={phase:'think',t:0};};
 $('bRestart').onclick=restart;
-$('bCpu').onclick=()=>{ac();readNames();gameStarted=true;closeMenu();newGame('cpu');};
-$('b2p').onclick=()=>{ac();readNames();gameStarted=true;closeMenu();gameNo=0;newGame('2p');};
+$('bCpu').onclick=()=>{ac();unlockSpeech();readNames();gameStarted=true;closeMenu();newGame('cpu');};
+$('b2p').onclick=()=>{ac();unlockSpeech();readNames();gameStarted=true;closeMenu();gameNo=0;newGame('2p');};
 $('bResume').onclick=()=>{closeMenu();state=prevState;if(state==='cpu'&&!cpuAnim)cpuAnim={phase:'think',t:0};};
 $('diffSeg').onclick=e=>{const d=e.target.dataset.d;if(d!==undefined){diff=+d;save('pool_diff',d);applyLang();}};
 $('langSeg').onclick=e=>{const l=e.target.dataset.l;if(l)setLang(l);};
+$('voiceSel').onchange=e=>{save('pool_voice',e.target.value);voice=(SS?SS.getVoices():[]).find(v=>v.name===e.target.value)||voice;const was=comOn;comOn=true;speak('Quiet, please. Welcome to the Super Mac Cup.',true);comOn=was;};
+$('bTest').onclick=()=>{unlockSpeech();const was=comOn;comOn=true;speak(say2('pot',{})+' '+say2('catch',{}),true);comOn=was;};
+$('comSeg').onclick=e=>{const c=e.target.dataset.c;if(c===undefined)return;comOn=c==='1';save('pool_com',c);applyLang();unlockSpeech();if(comOn)speak('Commentary is on. Quiet, please.',true);else if(SS)SS.cancel();};
 $('sndSeg').onclick=e=>{const s=e.target.dataset.s;if(s!==undefined)setSound(s==='1');};
 $('bAgain').onclick=()=>{$('over').classList.add('hidden');newGame();};
 $('bMenu').onclick=()=>{$('over').classList.add('hidden');prevState='over';openMenu();};
@@ -775,10 +853,11 @@ function frame(now){
   for(const s of sinking)s.t+=dt*5;sinking=sinking.filter(s=>s.t<1);
   if(state==='moving'&&!anyMoving()&&sinking.length===0)evaluate();
   if(state==='cpu')cpuUpdate(dt);
+  chatter();
   render();requestAnimationFrame(frame);
 }
 window.addEventListener('resize',resize);
-rack();say(['youBreak',{p:0}]);applyLang();resize();requestAnimationFrame(frame);
+rack();say(['youBreak',{p:0}]);applyLang();fillVoices();resize();requestAnimationFrame(frame);
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

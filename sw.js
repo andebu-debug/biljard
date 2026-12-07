@@ -1,4 +1,4 @@
-const CACHE = 'biljard-v5';
+const CACHE = 'biljard-v12';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './avatars/geoffrey.jpg', './avatars/brian.jpg', './avatars/gutt.jpg', './avatars/jente.jpg'];
 
 self.addEventListener('install', e => {
